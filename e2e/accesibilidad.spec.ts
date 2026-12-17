@@ -1,14 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { anadirCompartido } from "./helpers/comanda";
+import { botonPerfil, entrar, loginDialog } from "./helpers/login";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function entrar(page: Page, codigo = "5") {
-  const dialog = page.getByRole("dialog", { name: "Entrar en ALFRED" });
-  await expect(dialog).toBeVisible();
-  await page.getByLabel("Código de empleado").fill(codigo);
-  await dialog.getByRole("button", { name: "Entrar", exact: true }).click();
-}
 
 async function auditar(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -32,10 +27,6 @@ async function sinScrollHorizontal(page: Page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-function loginDialog(page: Page) {
-  return page.getByRole("dialog", { name: "Entrar en ALFRED" });
-}
-
 function escaparRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -47,16 +38,20 @@ test("el login es un diálogo accesible con foco atrapado", async ({ page }) => 
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("aria-modal", "true");
 
-  const codigo = page.getByLabel("Código de empleado");
-  const submit = dialog.getByRole("button", { name: "Entrar", exact: true });
-  await expect(codigo).toBeFocused();
+  const gerente = botonPerfil(page, "Gerente");
+  const encargado = botonPerfil(page, "Encargado");
+  const camarero = botonPerfil(page, "Camarero");
+  await expect(gerente).toBeFocused();
 
   await page.keyboard.press("Tab");
-  await expect(submit).toBeFocused();
+  await expect(encargado).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(codigo).toBeFocused();
+  await expect(camarero).toBeFocused();
+  // Sin sesión el diálogo no se puede cerrar: el foco vuelve al primer perfil.
+  await page.keyboard.press("Tab");
+  await expect(gerente).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(submit).toBeFocused();
+  await expect(camarero).toBeFocused();
 
   await auditar(page);
 });
@@ -64,7 +59,15 @@ test("el login es un diálogo accesible con foco atrapado", async ({ page }) => 
 test("el error de acceso se anuncia como alerta", async ({ page }) => {
   await page.goto("/");
 
-  await entrar(page, "999");
+  // Los perfiles de demo siempre son válidos: simulamos un rechazo de la API.
+  await page.route("**/api/auth/login", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ code: "INVALID_CREDENTIALS", message: "Código de empleado no válido" }),
+    }),
+  );
+  await botonPerfil(page, "Camarero").click();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(loginDialog(page)).toBeVisible();
 
@@ -102,7 +105,7 @@ test("el inspector atrapa el foco, deja acuse y se cierra con Escape", async ({ 
     .toBe(true);
   await auditar(page);
 
-  await inspector.getByRole("button", { name: /Pan de cristal/ }).click();
+  await anadirCompartido(inspector, "Pan de cristal");
   await expect(page.getByRole("status").filter({ hasText: "Cambios guardados" })).toBeVisible();
 
   const cuenta = inspector.getByRole("button", { name: /Cuenta/ });
@@ -152,7 +155,7 @@ test("walk-in asocia etiquetas y se cierra con Escape", async ({ page }) => {
 
 test("Cocina y Caja mantienen la semántica y pasan axe", async ({ page }) => {
   await page.goto("/");
-  await entrar(page, "0");
+  await entrar(page, "Gerente");
 
   await page.getByRole("button", { name: "Cocina", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Comandas en curso" })).toBeVisible();
@@ -179,7 +182,15 @@ test.describe("móvil", () => {
     await entrar(page);
 
     await sinScrollHorizontal(page);
+    // En móvil la navegación vive tras el botón de menú.
+    const menu = page.getByRole("button", { name: "Abrir menú de navegación" });
+    await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+    await sinScrollHorizontal(page);
+    await menu.click();
+    await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
 
     await page.getByRole("button", { name: /Libre/ }).first().click();
     const dialog = page.getByRole("dialog").first();
