@@ -7,7 +7,7 @@ import { prisma } from "../db";
 import { HttpError } from "../errors";
 import { parseInput } from "../validation";
 
-const rolSchema = z.enum(["CAMARERO", "ENCARGADO", "GERENTE"]);
+const rolSchema = z.enum(["CAMARERO", "ENCARGADO", "GERENTE", "COCINA"]);
 
 const emailSchema = z
   .string()

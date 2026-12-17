@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { asyncRoute } from "../asyncRoute";
 import { requireAuth, requireRole } from "../middleware/requireAuth";
+import { MOTIVOS_ANULACION, ROLES_SALA } from "../sala/permisos";
 import { serializeServicio } from "../sala/serialize";
 import * as sala from "../sala/service";
 import { parseInput } from "../validation";
@@ -78,7 +79,7 @@ const callBody = z.object({
 });
 
 const anularBody = z.object({
-  motivo: z.string().trim().min(1, "Indica el motivo de anulación").max(500, "El motivo es demasiado largo"),
+  motivo: z.enum(MOTIVOS_ANULACION, { message: "Indica si se elimina por error o por invitación" }),
 });
 
 const promoBody = z.object({
@@ -111,6 +112,7 @@ salaRouter.get(
 salaRouter.post(
   "/servicios",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const input = parseInput(walkInBody, request.body);
     const servicio = await sala.createWalkIn({ ...input, actorId: request.usuario?.id });
@@ -121,6 +123,7 @@ salaRouter.post(
 salaRouter.patch(
   "/servicios/:id/pax",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { pax } = parseInput(paxBody, request.body);
@@ -132,6 +135,7 @@ salaRouter.patch(
 salaRouter.post(
   "/servicios/:id/merge",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { mesaIds } = parseInput(mergeBody, request.body);
@@ -143,6 +147,7 @@ salaRouter.post(
 salaRouter.post(
   "/servicios/:id/cancel",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { motivo } = parseInput(cancelBody, request.body);
@@ -154,6 +159,7 @@ salaRouter.post(
 salaRouter.post(
   "/servicios/:id/items",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const input = parseInput(itemBody, request.body);
@@ -172,6 +178,7 @@ salaRouter.post(
 salaRouter.post(
   "/servicios/:id/call",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { lineaIds } = parseInput(callBody, request.body);
@@ -185,7 +192,7 @@ salaRouter.post(
   requireAuth,
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
-    const servicio = await sala.markReady(id, request.usuario?.id);
+    const servicio = await sala.markReady(id, request.usuario?.id, request.usuario?.rol);
     response.json(serializeServicio(servicio));
   }),
 );
@@ -196,7 +203,7 @@ salaRouter.post(
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { motivo } = parseInput(anularBody, request.body);
-    const servicio = await sala.removeItem(id, motivo, request.usuario?.id);
+    const servicio = await sala.removeItem(id, motivo, request.usuario?.id, request.usuario?.rol);
     response.json(serializeServicio(servicio));
   }),
 );
@@ -204,6 +211,7 @@ salaRouter.post(
 salaRouter.post(
   "/servicios/:id/promo",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { codigo } = parseInput(promoBody, request.body);
@@ -215,6 +223,7 @@ salaRouter.post(
 salaRouter.post(
   "/servicios/:id/split",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { id } = parseInput(idParams, request.params);
     const { splitModo } = parseInput(splitBody, request.body);
@@ -260,6 +269,7 @@ salaRouter.post(
 salaRouter.patch(
   "/mesas/layout",
   requireAuth,
+  requireRole(...ROLES_SALA),
   asyncRoute(async (request, response) => {
     const { items } = parseInput(layoutBody, request.body);
     response.json(await sala.reorderMesas(items ?? []));

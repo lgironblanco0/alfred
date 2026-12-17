@@ -41,17 +41,20 @@ test("el login es un diálogo accesible con foco atrapado", async ({ page }) => 
   const gerente = botonPerfil(page, "Gerente");
   const encargado = botonPerfil(page, "Encargado");
   const camarero = botonPerfil(page, "Camarero");
+  const cocina = botonPerfil(page, "Cocina");
   await expect(gerente).toBeFocused();
 
   await page.keyboard.press("Tab");
   await expect(encargado).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(camarero).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(cocina).toBeFocused();
   // Sin sesión el diálogo no se puede cerrar: el foco vuelve al primer perfil.
   await page.keyboard.press("Tab");
   await expect(gerente).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(camarero).toBeFocused();
+  await expect(cocina).toBeFocused();
 
   await auditar(page);
 });

@@ -90,6 +90,8 @@ export function App() {
   );
 
   const puedeGerencia = usuario?.rol === "GERENTE" || usuario?.rol === "ENCARGADO";
+  // Cocina solo ve y gestiona su área.
+  const esCocina = usuario?.rol === "COCINA";
   const titulos: Record<View, string> = {
     SALA: "Sala",
     COCINA: "Cocina",
@@ -98,6 +100,13 @@ export function App() {
     GERENCIA: "Gerencia",
     INVENTARIO: "Inventario",
   };
+
+  useEffect(() => {
+    if (esCocina && view !== "COCINA") {
+      setSelectedId(null);
+      setView("COCINA");
+    }
+  }, [esCocina, view]);
 
   useEffect(() => {
     if (view === "GERENCIA" && !puedeGerencia) {
@@ -199,6 +208,8 @@ export function App() {
             aria-label="Principal"
              className={`${mobileMenuOpen ? "mt-5 grid" : "hidden"} grid-cols-2 gap-1.5 sm:grid-cols-4 lg:mt-8 lg:grid lg:grid-cols-1 lg:gap-0.5`}
           >
+            {!esCocina ? (
+              <>
             <NavButton
               icon="▣"
               label="Sala"
@@ -212,6 +223,8 @@ export function App() {
               active={view === "SALA"}
               onClick={() => { closeMobileMenu(); setFocusZone("TERRAZA"); setView("SALA"); }}
             />
+              </>
+            ) : null}
             <NavButton
               icon="⌁"
               label="Cocina"
@@ -219,6 +232,8 @@ export function App() {
               current={view === "COCINA"}
               onClick={() => { closeMobileMenu(); setView("COCINA"); }}
             />
+            {!esCocina ? (
+              <>
             <NavButton
               icon="◉"
               label="Barra"
@@ -243,8 +258,10 @@ export function App() {
               />
             ) : null}
             <NavButton icon="▥" label="Inventario" active={view === "INVENTARIO"} current={view === "INVENTARIO"} onClick={() => { closeMobileMenu(); setView("INVENTARIO"); }} />
+              </>
+            ) : null}
           </nav>
-           <div className={`${mobileMenuOpen ? "mt-3 grid" : "hidden"} grid-cols-2 gap-1.5 sm:grid-cols-3 lg:mt-4 lg:grid lg:grid-cols-1 lg:gap-0.5 lg:border-t lg:border-line lg:pt-4`}>
+           <div className={`${mobileMenuOpen ? "mt-3 grid" : "hidden"} ${esCocina ? "hidden!" : ""} grid-cols-2 gap-1.5 sm:grid-cols-3 lg:mt-4 lg:grid lg:grid-cols-1 lg:gap-0.5 lg:border-t lg:border-line lg:pt-4`}>
              <NavButton icon="◌" label="Walk-in" onClick={() => { closeMobileMenu(); setWalkInOpen(true); }} />
             <NavButton
                icon="↘↙"
@@ -363,16 +380,18 @@ export function App() {
               destino={view}
               now={now}
               busy={busy}
+              rol={usuario?.rol}
               onReady={(lineaId) => void run(() => api.ready(lineaId))}
             />
           )}
         </main>
 
-        {view === "SALA" && selected && !mergeMode ? (
+        {view === "SALA" && selected && !mergeMode && !esCocina ? (
           <Inspector
             mesa={selected}
             productos={sala?.productos ?? []}
             busy={busy}
+            rol={usuario?.rol}
             onClose={() => setSelectedId(null)}
             onExpand={(pax) => selected?.servicio && void run(() => api.expandPax(selected.servicio!.id, pax))}
             onCall={() => selected?.servicio && void run(() => api.call(selected.servicio!.id))}

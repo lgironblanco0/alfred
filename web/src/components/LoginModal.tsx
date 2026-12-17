@@ -59,6 +59,7 @@ export function LoginModal({ dismissible = true, onClose, onSuccess }: LoginModa
              { codigo: "0", titulo: "Gerente", detalle: "Gestión completa, caja y empleados" },
              { codigo: "1", titulo: "Encargado", detalle: "Sala, comandas, cocina, barra y caja" },
              { codigo: "2", titulo: "Camarero", detalle: "Mesas y toma de comandas" },
+             { codigo: "14", titulo: "Cocina", detalle: "Solo comandas de cocina" },
            ].map((perfil, index) => (
              <button
                key={perfil.codigo}

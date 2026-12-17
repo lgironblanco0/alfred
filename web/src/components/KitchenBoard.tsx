@@ -1,6 +1,7 @@
 import { elapsedMinutes, formatTimer, timerTone } from "../lib/format";
 import { estacionDeLinea } from "../lib/estacion";
-import type { Linea, Sala } from "../types";
+import { motivoLabel, puedeMarcarListo } from "../lib/permisos";
+import type { Linea, Rol, Sala } from "../types";
 
 type Destino = "COCINA" | "BARRA";
 
@@ -15,6 +16,7 @@ type KitchenBoardProps = {
   destino: Destino;
   now: number;
   busy: boolean;
+  rol?: Rol;
   onReady: (lineaId: number) => void;
 };
 
@@ -55,7 +57,9 @@ function collect(sala: Sala, destino: Destino): Ticket[] {
     if (!servicio) continue;
 
     for (const linea of servicio.lineas) {
-      if (linea.estado !== "CALLED" && linea.estado !== "READY") continue;
+      const enviada = linea.estado === "CALLED" || linea.estado === "READY";
+      const eliminadaTrasEnvio = linea.estado === "ANULADO" && linea.calledAt !== null;
+      if (!enviada && !eliminadaTrasEnvio) continue;
       if (estacionDeLinea(linea) !== destino) continue;
       if (tickets.has(linea.id)) continue;
       tickets.set(linea.id, {
@@ -78,10 +82,11 @@ function sortTickets(a: Ticket, b: Ticket): number {
   return new Date(aTime).getTime() - new Date(bTime).getTime();
 }
 
-export function KitchenBoard({ sala, destino, now, busy, onReady }: KitchenBoardProps) {
+export function KitchenBoard({ sala, destino, now, busy, rol, onReady }: KitchenBoardProps) {
   const tickets = collect(sala, destino).sort(sortTickets);
   const inProgress = tickets.filter((ticket) => ticket.linea.estado === "CALLED");
   const ready = tickets.filter((ticket) => ticket.linea.estado === "READY");
+  const removed = tickets.filter((ticket) => ticket.linea.estado === "ANULADO");
 
   return (
     <div className="flex h-full flex-col">
@@ -104,8 +109,9 @@ export function KitchenBoard({ sala, destino, now, busy, onReady }: KitchenBoard
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
-          <Section title="En preparación" tickets={inProgress} now={now} busy={busy} onReady={onReady} />
-          <Section title="Listas" tickets={ready} now={now} busy={busy} onReady={onReady} />
+          <Section title="En preparación" tickets={inProgress} now={now} busy={busy} rol={rol} onReady={onReady} />
+          <Section title="Listas" tickets={ready} now={now} busy={busy} rol={rol} onReady={onReady} />
+          <Section title="Eliminadas" tickets={removed} now={now} busy={busy} rol={rol} onReady={onReady} />
         </div>
       )}
     </div>
@@ -117,12 +123,14 @@ function Section({
   tickets,
   now,
   busy,
+  rol,
   onReady,
 }: {
   title: string;
   tickets: Ticket[];
   now: number;
   busy: boolean;
+  rol?: Rol;
   onReady: (lineaId: number) => void;
 }) {
   if (tickets.length === 0) return null;
@@ -135,28 +143,34 @@ function Section({
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-sunken">
         {tickets.map(({ linea, servicioId, mesaLabel }) => {
           const minutes = elapsedMinutes(linea.calledAt ?? linea.createdAt, now);
+          const eliminada = linea.estado === "ANULADO";
           return (
             <li
               key={linea.id}
-              className="flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap sm:gap-4 sm:px-5"
+              data-eliminada={eliminada ? true : undefined}
+              className={`flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap sm:gap-4 sm:px-5 ${eliminada ? "text-mute" : ""}`}
             >
-              <span className={`w-14 shrink-0 text-[15px] font-semibold ${toneClass[timerTone(minutes)]}`}>
-                {formatTimer(minutes)}
+              <span className={`w-14 shrink-0 text-[15px] font-semibold ${eliminada ? "text-subtle" : toneClass[timerTone(minutes)]}`}>
+                {eliminada ? "—" : formatTimer(minutes)}
               </span>
               <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
                 <p className="text-[15px] font-semibold">{mesaNombre(mesaLabel)}</p>
                 <p className="text-[13px] text-soft">{asientoNombre(linea)}</p>
               </div>
               <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
-                <p className="truncate text-[16px] font-semibold tracking-tight">
+                <p className={`truncate text-[16px] font-semibold tracking-tight ${eliminada ? "text-mute line-through decoration-alert decoration-2" : ""}`}>
                   {linea.cantidad} × {linea.nombre}
                 </p>
                 <p className="text-[12px] text-mute">Servicio {servicioId}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-soft">
-                {estadoLabel[linea.estado] ?? linea.estado}
+              <span
+                className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.08em] ${eliminada ? "bg-alert/15 text-alert" : "bg-white/10 text-soft"}`}
+              >
+                {eliminada ? `Eliminado · ${motivoLabel(linea.motivoAnulacion)}` : estadoLabel[linea.estado] ?? linea.estado}
               </span>
-              {linea.estado === "CALLED" ? (
+              {eliminada ? (
+                <span className="w-full shrink-0 text-right text-[12px] text-subtle sm:w-[104px]">No preparar</span>
+              ) : linea.estado === "CALLED" && puedeMarcarListo(rol, linea) ? (
                 <button
                   type="button"
                   disabled={busy}
@@ -165,6 +179,10 @@ function Section({
                 >
                   Marcar listo
                 </button>
+              ) : linea.estado === "CALLED" ? (
+                <span className="w-full shrink-0 text-right text-[12px] text-subtle sm:w-[104px]">
+                  {linea.destino === "COCINA" ? "Lo marca cocina" : "Lo marca barra"}
+                </span>
               ) : (
                 <span className="w-full shrink-0 text-right text-[12px] text-ok sm:w-[104px]">Listo</span>
               )}

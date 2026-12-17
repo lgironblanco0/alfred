@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError, api } from "../api";
 import { money } from "../lib/format";
+import { motivoLabel } from "../lib/permisos";
 import type {
   Caja,
   Empleado,
@@ -302,9 +303,11 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                         </p>
                         <ul className="mt-2 space-y-1">
                           {servicio.lineas.map((linea) => (
-                            <li key={linea.id}>
-                              {linea.cantidad} × {linea.nombre} · {money(linea.precioUnitario * linea.cantidad)}
-                              {linea.estado === "ANULADO" ? " (anulada)" : ""}
+                            <li key={linea.id} className={linea.estado === "ANULADO" ? "text-mute" : undefined}>
+                              <span className={linea.estado === "ANULADO" ? "line-through decoration-alert" : undefined}>
+                                {linea.cantidad} × {linea.nombre} · {money(linea.precioUnitario * linea.cantidad)}
+                              </span>
+                              {linea.estado === "ANULADO" ? ` · eliminado (${motivoLabel(linea.motivoAnulacion)})` : ""}
                             </li>
                           ))}
                         </ul>
@@ -520,6 +523,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                   onChange={(event) => setNuevo({ ...nuevo, rol: event.target.value as Rol })}
                 >
                   <option value="CAMARERO">Camarero</option>
+                  <option value="COCINA">Cocina</option>
                   <option value="ENCARGADO">Encargado</option>
                   <option value="GERENTE">Gerente</option>
                 </select>
@@ -564,6 +568,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                         }
                       >
                         <option value="CAMARERO">Camarero</option>
+                        <option value="COCINA">Cocina</option>
                         <option value="ENCARGADO">Encargado</option>
                         <option value="GERENTE">Gerente</option>
                       </select>
