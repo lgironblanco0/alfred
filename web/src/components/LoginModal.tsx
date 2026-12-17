@@ -40,13 +40,13 @@ export function LoginModal({ dismissible = true, onClose, onSuccess }: LoginModa
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
-        className="w-full max-w-md rounded-[28px] border border-line bg-panel p-6"
+        className="w-full max-w-md rounded-3xl border border-line bg-panel p-6"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
-        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-accent">ALFRED</p>
+        <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent">ALFRED</p>
         <h2 id={titleId} className="mt-2 text-[26px] font-semibold tracking-tight">
           Entrar en ALFRED
         </h2>

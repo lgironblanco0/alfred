@@ -186,7 +186,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
   return (
     <div className="flex flex-col">
       <div className="mb-5">
-        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-accent">Gerencia</p>
+        <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent">Gerencia</p>
         <h1 className="mt-2 text-[24px] font-semibold tracking-tight sm:text-[30px]">
           Histórico, caja y equipo
         </h1>
@@ -197,7 +197,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
         </p>
       </div>
 
-      <div role="tablist" aria-label="Secciones de gerencia" className="mb-5 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Secciones de gerencia" className="mb-6 flex flex-wrap gap-1 border-b border-line">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -205,8 +205,8 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`min-h-11 rounded-full px-5 py-2 text-[14px] font-medium ${
-              tab === item.id ? "bg-accent text-on-accent" : "bg-white/5 text-ink hover:bg-white/10"
+            className={`-mb-px min-h-11 border-b-2 px-4 py-2 text-[14px] font-medium transition-colors ${
+              tab === item.id ? "border-accent text-ink" : "border-transparent text-mute hover:text-ink"
             }`}
           >
             {item.label}
@@ -260,7 +260,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
             <button
               type="submit"
               disabled={cargando}
-              className="min-h-11 rounded-full bg-white/10 px-5 py-2 text-[14px] font-medium hover:bg-white/15 disabled:opacity-40"
+              className="min-h-11 rounded-xl border border-line px-5 py-2 text-[14px] font-medium hover:bg-white/5 disabled:opacity-40"
             >
               Filtrar
             </button>
@@ -326,7 +326,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                   type="button"
                   disabled={cargando || historico.offset === 0}
                   onClick={() => void cargarHistorico(Math.max(0, historico.offset - historico.limit))}
-                  className="min-h-11 rounded-full bg-white/10 px-5 py-2 text-[14px] disabled:opacity-40"
+                  className="min-h-11 rounded-xl border border-line hover:bg-white/5 px-5 py-2 text-[14px] disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -334,7 +334,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                   type="button"
                   disabled={cargando || historico.offset + historico.limit >= historico.total}
                   onClick={() => void cargarHistorico(historico.offset + historico.limit)}
-                  className="min-h-11 rounded-full bg-white/10 px-5 py-2 text-[14px] disabled:opacity-40"
+                  className="min-h-11 rounded-xl border border-line hover:bg-white/5 px-5 py-2 text-[14px] disabled:opacity-40"
                 >
                   Siguiente
                 </button>
@@ -348,7 +348,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
         <section aria-labelledby="titulo-informes" className="space-y-5">
           <div className="flex items-end justify-between gap-3">
             <div><h2 id="titulo-informes" className="text-[20px] font-semibold">Informes básicos</h2><p className="text-[13px] text-mute">Últimos {informe.dias} días</p></div>
-            <button type="button" onClick={() => void cargarInforme()} className="rounded-full bg-white/10 px-4 py-2 text-[13px]">Actualizar</button>
+            <button type="button" onClick={() => void cargarInforme()} className="rounded-xl border border-line hover:bg-white/5 px-4 py-2 text-[13px]">Actualizar</button>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <Metric label="Ventas" value={money(informe.ventas)} /><Metric label="Cuentas" value={String(informe.cuentas)} /><Metric label="Ticket medio" value={money(informe.ticketMedio)} />
@@ -404,7 +404,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                 <button
                   type="submit"
                   disabled={cargando}
-                  className="min-h-11 rounded-full bg-accent px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
+                  className="min-h-11 rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
                 >
                   Cerrar caja
                 </button>
@@ -428,7 +428,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
               <button
                 type="submit"
                 disabled={cargando}
-                className="min-h-11 rounded-full bg-accent px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
+                className="min-h-11 rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
               >
                 Abrir caja
               </button>
@@ -528,7 +528,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                 <button
                   type="submit"
                   disabled={cargando}
-                  className="min-h-11 w-full rounded-full bg-accent px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
+                  className="min-h-11 w-full rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[14px] font-semibold text-on-accent disabled:opacity-40"
                 >
                   Crear empleado
                 </button>
@@ -557,7 +557,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                     <label className="text-[12px] text-subtle">
                       <span className="sr-only">Rol de {empleado.nombre}</span>
                       <select
-                        className="rounded-full border border-line bg-sunken px-3 py-2 text-[13px] text-ink"
+                        className="rounded-xl border border-line bg-sunken px-3 py-2 text-[13px] text-ink"
                         value={empleado.rol}
                         onChange={(event) =>
                           void cambiarEmpleado(empleado.id, { rol: event.target.value as Rol })
@@ -573,7 +573,7 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
                       disabled={cargando || empleado.id === usuario.id}
                       title={empleado.id === usuario.id ? "No puedes desactivar tu propia sesión" : undefined}
                       onClick={() => void cambiarEmpleado(empleado.id, { activo: !empleado.activo })}
-                      className="min-h-11 rounded-full bg-white/10 px-4 py-2 text-[13px] font-medium disabled:opacity-40"
+                      className="min-h-11 rounded-xl border border-line hover:bg-white/5 px-4 py-2 text-[13px] font-medium disabled:opacity-40"
                     >
                       {empleado.activo ? "Desactivar" : "Activar"}
                     </button>
@@ -589,13 +589,13 @@ export function GerenciaBoard({ usuario, onRequiresLogin }: GerenciaBoardProps) 
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-2xl border border-line bg-sunken p-4"><p className="text-[11px] uppercase tracking-[0.14em] text-mute">{label}</p><p className="mt-1 text-[22px] font-semibold">{value}</p></div>;
+  return <div className="rounded-2xl border border-line bg-sunken p-4"><p className="text-[11px] uppercase tracking-[0.08em] text-mute">{label}</p><p className="mt-1 text-[22px] font-semibold">{value}</p></div>;
 }
 
 function Dato({ label, valor, destacado = false }: { label: string; valor: string; destacado?: boolean }) {
   return (
     <div className={`rounded-2xl border px-4 py-3 ${destacado ? "border-accent/40 bg-accent/10" : "border-line bg-sunken"}`}>
-      <dt className="text-[11px] uppercase tracking-[0.14em] text-subtle">{label}</dt>
+      <dt className="text-[11px] uppercase tracking-[0.08em] text-subtle">{label}</dt>
       <dd className="mt-1 text-[17px] font-semibold">{valor}</dd>
     </div>
   );

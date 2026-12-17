@@ -33,7 +33,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="w-full max-w-md rounded-[28px] border border-line bg-panel p-6 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+        className="w-full max-w-md rounded-3xl border border-line bg-panel p-6 shadow-2xl shadow-black/40"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id={titleId} className="text-[22px] font-semibold tracking-tight">

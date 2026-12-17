@@ -169,32 +169,35 @@ export function App() {
           className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] lg:hidden"
         />
       ) : null}
-      <div className="mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className={`${mobileMenuOpen || mobileMenuClosing ? "fixed inset-y-3 right-3 z-50 w-[min(360px,calc(100vw-24px))] overflow-y-auto shadow-2xl transition-transform duration-[800ms] ease-out" : ""} ${mobileMenuOpen && !mobileMenuClosing ? "drawer-in-right" : ""} ${mobileMenuClosing ? "translate-x-[calc(100%+12px)]" : "translate-x-0"} rounded-[24px] border border-line bg-panel p-4 sm:p-5 lg:static lg:w-auto lg:translate-x-0 lg:overflow-visible lg:rounded-[32px]`}>
-          <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="mx-auto grid min-h-screen max-w-[1600px] content-start grid-cols-1 gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6 lg:p-6">
+        <aside className={`${mobileMenuOpen || mobileMenuClosing ? "fixed inset-y-3 right-3 z-50 w-[min(360px,calc(100vw-24px))] overflow-y-auto shadow-2xl transition-transform duration-[800ms] ease-out" : ""} ${mobileMenuOpen && !mobileMenuClosing ? "drawer-in-right" : ""} ${mobileMenuClosing ? "translate-x-[calc(100%+12px)]" : "translate-x-0"} rounded-2xl border border-line bg-panel p-4 sm:p-5 lg:sticky lg:top-6 lg:self-start lg:flex lg:h-[calc(100vh-48px)] lg:w-auto lg:translate-x-0 lg:flex-col lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:p-2`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-accent">ALFRED</p>
-              <h1 className="mt-1 text-[24px] font-semibold tracking-tight sm:mt-3 sm:text-[28px]">
+              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink">
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                ALFRED
+              </p>
+              <h1 className="mt-1 text-[22px] font-semibold tracking-tight sm:mt-4 sm:text-[24px]">
                 {titulos[view]}
               </h1>
             </div>
-            <p className="text-[12px] text-mute lg:hidden">Operación de sala</p>
+            <p className="ml-auto mr-1 self-center text-[12px] text-subtle lg:hidden">Operación de sala</p>
             <button
               type="button"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="grid h-10 w-10 place-items-center rounded-full bg-white/5 text-[22px] text-accent lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-line text-[20px] text-ink hover:bg-white/5 lg:hidden"
               aria-label="Abrir menú de navegación"
             >
               ☰
             </button>
           </div>
-          <p className="mt-2 hidden text-[13px] leading-5 text-mute lg:block">
+          <p className="mt-1 hidden text-[12px] leading-5 text-subtle lg:block">
             Operación interna. Texto, estados y tiempos. Sin fotos.
           </p>
           <nav
             aria-label="Principal"
-             className={`${mobileMenuOpen ? "mt-5 grid" : "hidden"} grid-cols-2 gap-2 sm:grid-cols-4 lg:mt-8 lg:grid lg:grid-cols-1 lg:space-y-2`}
+             className={`${mobileMenuOpen ? "mt-5 grid" : "hidden"} grid-cols-2 gap-1.5 sm:grid-cols-4 lg:mt-8 lg:grid lg:grid-cols-1 lg:gap-0.5`}
           >
             <NavButton
               icon="▣"
@@ -241,7 +244,7 @@ export function App() {
             ) : null}
             <NavButton icon="▥" label="Inventario" active={view === "INVENTARIO"} current={view === "INVENTARIO"} onClick={() => { closeMobileMenu(); setView("INVENTARIO"); }} />
           </nav>
-           <div className={`${mobileMenuOpen ? "mt-3 grid" : "hidden"} grid-cols-2 gap-2 sm:grid-cols-3 lg:mt-3 lg:grid lg:grid-cols-1 lg:space-y-2`}>
+           <div className={`${mobileMenuOpen ? "mt-3 grid" : "hidden"} grid-cols-2 gap-1.5 sm:grid-cols-3 lg:mt-4 lg:grid lg:grid-cols-1 lg:gap-0.5 lg:border-t lg:border-line lg:pt-4`}>
              <NavButton icon="◌" label="Walk-in" onClick={() => { closeMobileMenu(); setWalkInOpen(true); }} />
             <NavButton
                icon="↘↙"
@@ -256,22 +259,22 @@ export function App() {
               <button
                 type="button"
                 onClick={() => void joinSelected()}
-                className="col-span-2 w-full rounded-full bg-accent px-4 py-3 text-left text-[14px] font-semibold text-on-accent sm:col-span-1 lg:col-span-1"
+                className="col-span-2 mt-1 w-full rounded-xl bg-accent px-3 py-2.5 text-left text-[13px] font-semibold text-on-accent hover:bg-accent-dim sm:col-span-1 lg:col-span-1"
               >
                 Confirmar unión
               </button>
             ) : null}
           </div>
-          <div className="mt-8 hidden space-y-3 text-[13px] text-mute lg:block">
+          <div className="mt-auto hidden space-y-2 px-3 pt-8 text-[12px] text-subtle lg:block">
             <Legend color="var(--color-ok)" label="< 10 min" />
             <Legend color="var(--color-warn)" label="10–20 min" />
             <Legend color="var(--color-alert)" label="> 20 min" />
           </div>
-           <div className={`${mobileMenuOpen ? "mt-5 block" : "hidden"} border-t border-line pt-4 lg:mt-8 lg:block`}>
+           <div className={`${mobileMenuOpen ? "mt-5 block" : "hidden"} border-t border-line pt-4 lg:mt-6 lg:block lg:px-3`}>
             {usuario ? (
               <>
                 <p className="text-[13px] font-semibold">{usuario.nombre}</p>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-mute">{usuario.rol}</p>
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.08em] text-subtle">{usuario.rol}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -279,7 +282,7 @@ export function App() {
                     setUsuario(null);
                     setLoginOpen(true);
                   }}
-                  className="mt-3 w-full rounded-full bg-white/5 px-4 py-2 text-left text-[13px] text-soft hover:bg-white/10"
+                  className="mt-3 w-full rounded-xl border border-line px-3 py-2 text-left text-[13px] text-soft hover:bg-white/5 hover:text-ink"
                 >
                   Cerrar sesión
                 </button>
@@ -288,7 +291,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="w-full rounded-full bg-white/5 px-4 py-2 text-left text-[13px] text-soft hover:bg-white/10"
+                className="w-full rounded-xl border border-line px-3 py-2 text-left text-[13px] text-soft hover:bg-white/5 hover:text-ink"
               >
                 Entrar
               </button>
@@ -300,7 +303,7 @@ export function App() {
           id="contenido-principal"
           tabIndex={-1}
           aria-busy={busy}
-          className="min-w-0 rounded-[24px] border border-line bg-panel p-4 sm:p-6 lg:rounded-[32px]"
+          className="min-w-0 rounded-2xl border border-line bg-panel p-4 sm:p-6 lg:min-h-[calc(100vh-48px)] lg:rounded-3xl lg:p-8"
         >
           {busy ? (
             <p className="sr-only" role="status">
@@ -312,13 +315,13 @@ export function App() {
               key={feedback.id}
               role="status"
               aria-live="polite"
-              className="mb-4 rounded-2xl border border-ok/30 bg-ok/10 px-4 py-3 text-[14px] text-ok"
+              className="mb-4 rounded-xl border border-ok/25 bg-ok/10 px-4 py-2.5 text-[13px] text-ok"
             >
               {feedback.message}
             </div>
           ) : null}
           {error ? (
-            <div role="alert" className="mb-4 rounded-2xl bg-alert/15 px-4 py-3 text-[14px] text-alert">
+            <div role="alert" className="mb-4 rounded-xl border border-alert/25 bg-alert/10 px-4 py-2.5 text-[13px] text-alert">
               {error}
             </div>
           ) : null}
@@ -502,13 +505,20 @@ function NavButton({
       type="button"
       aria-current={current ? "page" : undefined}
       onClick={onClick}
-       className={`min-h-10 w-full rounded-full px-3 py-2 text-left text-[13px] font-medium lg:min-h-11 lg:px-4 lg:py-3 lg:text-[14px] ${
-        active
-          ? "bg-accent text-on-accent hover:bg-accent-dim"
-          : "bg-white/5 text-ink hover:bg-white/10"
+       className={`group flex min-h-10 w-full items-center rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors lg:text-[14px] ${
+        current
+          ? "bg-white/[0.07] text-ink"
+          : active
+            ? "text-ink hover:bg-white/5"
+            : "text-mute hover:bg-white/5 hover:text-ink"
       }`}
     >
-      <span className="mr-2 inline-flex w-5 justify-center text-[18px] text-accent lg:mr-2" aria-hidden="true">{icon}</span>
+      <span
+        className={`mr-3 inline-flex w-5 justify-center text-[15px] ${current ? "text-accent" : "text-subtle group-hover:text-soft"}`}
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
       {label}
     </button>
   );
@@ -517,7 +527,7 @@ function NavButton({
 function Legend({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+      <span className="h-2 w-2 rounded-full" style={{ background: color }} />
       <span>{label}</span>
     </div>
   );

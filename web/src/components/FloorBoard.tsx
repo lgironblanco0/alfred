@@ -108,14 +108,14 @@ export function FloorBoard({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <label htmlFor="zona-selector" className="text-[12px] uppercase tracking-[0.16em] text-mute">
+          <label htmlFor="zona-selector" className="text-[12px] uppercase tracking-[0.1em] text-mute">
             Zona
           </label>
           <select
             id="zona-selector"
             value={activeZone}
             onChange={(event) => setSelectedZone(event.target.value as MesaZona)}
-            className="rounded-full border border-line bg-canvas px-4 py-2 text-[14px] font-medium"
+            className="rounded-xl border border-line bg-sunken px-3 py-2 text-[14px] font-medium hover:border-white/15"
           >
             {availableZones.map((item) => (
               <option key={item.id} value={item.id}>
@@ -124,7 +124,7 @@ export function FloorBoard({
             ))}
           </select>
         </div>
-        <p className="text-[12px] uppercase tracking-[0.16em] text-mute">
+        <p className="text-[12px] text-subtle">
           Arrastra o usa Espacio y flechas para reordenar
         </p>
       </div>
@@ -133,7 +133,7 @@ export function FloorBoard({
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-center gap-3">
             <h2 className="text-[22px] font-semibold tracking-tight sm:text-[28px]">{zone?.label}</h2>
-            <span className="rounded-full border border-line px-2.5 py-0.5 text-[11px] uppercase tracking-[0.16em] text-mute">
+            <span className="rounded-full border border-line px-2.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-mute">
               {cardsFor(mesas, activeZone).length} mesas
             </span>
           </div>
@@ -144,7 +144,7 @@ export function FloorBoard({
           return (
             <div key={section.title} className="mb-6">
               {activeZone === "BARRA" ? (
-                <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.16em] text-mute">
+                <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.1em] text-mute">
                   {section.title}
                 </h3>
               ) : null}
@@ -154,8 +154,8 @@ export function FloorBoard({
                 onDragEnd={(event) => handleDragEnd(activeZone, section.clase, event)}
               >
                 <SortableContext items={cards.map((mesa) => mesa.id)} strategy={rectSortingStrategy}>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5">
-                    {cards.map((mesa, index) => (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5">
+                    {cards.map((mesa) => (
                       <TableCard
                         key={mesa.id}
                         mesa={mesa}
@@ -164,7 +164,7 @@ export function FloorBoard({
                         mergeMode={mergeMode}
                         now={now}
                         onSelect={onSelect}
-                        accent={index % 2 === 1}
+                        accent={Boolean(mesa.servicio)}
                       />
                     ))}
                   </div>

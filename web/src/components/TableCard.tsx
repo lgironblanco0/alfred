@@ -57,32 +57,32 @@ export function TableCard({
         event.currentTarget.focus();
         onSelect(mesa.id);
       }}
-      className={`group relative flex min-h-[110px] flex-col justify-between rounded-[32px] border text-left transition duration-200 hover:-translate-y-0.5 ${cardSize(pax, mesa.clase)} ${
+      className={`group relative flex min-h-[110px] flex-col justify-between rounded-2xl border text-left transition duration-200 hover:-translate-y-0.5 ${cardSize(pax, mesa.clase)} ${
         isDragging ? "opacity-70" : ""
-       } ${
-         selected
-           ? "border-accent ring-2 ring-accent/40"
+      } ${
+        selected
+          ? "border-accent bg-raised ring-1 ring-accent/50"
           : mergeSelected
-            ? "border-alert ring-1 ring-alert/40"
-             : accent
-                ? "border-accent bg-accent text-on-accent shadow-[0_8px_24px_rgba(163,230,53,0.18)] hover:bg-accent/90"
-                : "border-transparent bg-canvas shadow-[0_8px_24px_rgba(0,0,0,0.28)] hover:bg-canvas"
+            ? "border-alert bg-raised ring-1 ring-alert/40"
+            : accent
+              ? "border-accent/30 bg-raised hover:border-accent/60"
+              : "border-line bg-sunken hover:border-white/15"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col">
-            <span className={`text-[19px] font-bold tracking-tight ${accent ? "text-on-accent" : "text-soft"}`}>
+        <div className="flex min-w-0 flex-col">
+          <span className={`text-[17px] font-semibold tracking-tight ${servicio ? "text-ink" : "text-soft"}`}>
             {mesaTitulo}
           </span>
           {servicio ? (
-             <span className={`mt-0.5 text-[11px] ${accent ? "text-on-accent/70" : "text-mute"}`}>{servicio.pax} pax</span>
+            <span className="mt-0.5 text-[12px] text-mute">{servicio.pax} pax</span>
           ) : (
-             <span className={`mt-0.5 text-[11px] uppercase tracking-[0.16em] ${accent ? "text-on-accent/70" : "text-mute"}`}>Libre</span>
+            <span className="mt-0.5 text-[11px] uppercase tracking-[0.1em] text-subtle">Libre</span>
           )}
         </div>
         {servicio ? (
           <span
-            className={`rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
               tone === "ok"
                 ? "bg-ok/15 text-ok"
                 : tone === "warn"
@@ -94,18 +94,19 @@ export function TableCard({
           </span>
         ) : null}
       </div>
-      <div className={`mt-4 flex items-end justify-between rounded-[20px] px-3 py-2 ${accent ? "bg-black/25" : "bg-white/5"}`}>
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
         {servicio ? (
           <>
-            <span className="text-[14px] font-semibold text-ink">{(servicio.total / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}</span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ok">
+            <span className="text-[15px] font-semibold tabular-nums text-ink">{(servicio.total / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}</span>
+            <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
               {mergeMode ? "Unir" : "Activa"}
             </span>
           </>
         ) : mergeMode ? (
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Añadir</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">Añadir</span>
         ) : (
-           <span className={`text-[11px] ${accent ? "text-black/75" : "text-subtle"}`}>Sin servicio</span>
+          <span className="text-[12px] text-subtle">Sin servicio</span>
         )}
       </div>
     </button>

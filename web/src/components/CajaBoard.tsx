@@ -48,7 +48,7 @@ export function CajaBoard({ sala, now, busy, usuario, onLogin, onRequestPay }: C
     <div className="flex h-full flex-col">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-accent">Caja</p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent">Caja</p>
           <h1 className="mt-2 text-[24px] font-semibold tracking-tight sm:text-[30px]">Cuentas abiertas</h1>
           <p className="mt-1 text-[14px] text-mute">
             {cuentas.length} mesas · {money(totalAbierto)} pendiente de cobro
@@ -58,7 +58,7 @@ export function CajaBoard({ sala, now, busy, usuario, onLogin, onRequestPay }: C
           {usuario ? (
             <>
               <p className="text-[13px] font-semibold">{usuario.nombre}</p>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-mute">{usuario.rol}</p>
+              <p className="text-[11px] uppercase tracking-[0.08em] text-mute">{usuario.rol}</p>
               <p className="mt-1 max-w-[240px] text-[11px] text-subtle">
                 {puedeCobrar ? "Puede registrar cobros." : "Solo lectura. El cobro requiere Encargado o Gerente."}
               </p>
@@ -69,7 +69,7 @@ export function CajaBoard({ sala, now, busy, usuario, onLogin, onRequestPay }: C
               <button
                 type="button"
                 onClick={onLogin}
-                className="mt-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-medium"
+                className="mt-1 rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[12px] font-medium"
               >
                 Cobrar
               </button>
@@ -79,12 +79,12 @@ export function CajaBoard({ sala, now, busy, usuario, onLogin, onRequestPay }: C
       </div>
 
       {cuentas.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center rounded-[24px] border border-dashed border-line text-[15px] text-subtle">
+        <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-line text-[15px] text-subtle">
           No hay cuentas abiertas.
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
-          <ul className="divide-y divide-line overflow-hidden rounded-[24px] border border-line bg-sunken">
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-sunken">
             {cuentas.map(({ servicio, mesas }) => {
               const minutos = Math.max(
                 0,
@@ -125,7 +125,7 @@ export function CajaBoard({ sala, now, busy, usuario, onLogin, onRequestPay }: C
                     type="button"
                     disabled={busy || Boolean(usuario && !puedeCobrar)}
                     onClick={() => (puedeCobrar ? onRequestPay(servicio.id) : onLogin())}
-                    className="col-span-2 w-full shrink-0 rounded-full bg-accent px-5 py-2 text-[13px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-30 sm:w-auto"
+                    className="col-span-2 w-full shrink-0 rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[13px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-30 sm:w-auto"
                   >
                     {!usuario ? "Cobrar" : puedeCobrar ? "Cobrar" : "Sin permiso"}
                   </button>
