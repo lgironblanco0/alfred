@@ -1,16 +1,18 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * El login ofrece tres perfiles de demostración (ver LoginModal.tsx).
+ * El login ofrece cuatro perfiles de demostración (ver LoginModal.tsx).
  * Cada botón entra con un código fijo del seed:
- *   Gerente → "0", Encargado → "1" (Responsable), Camarero → "2" (Camareros).
+ *   Gerente → "0", Encargado → "1" (Responsable), Camarero → "2" (Camareros),
+ *   Cocina → "14" (Cocina).
  */
-export type Perfil = "Gerente" | "Encargado" | "Camarero";
+export type Perfil = "Gerente" | "Encargado" | "Camarero" | "Cocina";
 
 export const NOMBRE_PERFIL: Record<Perfil, string> = {
   Gerente: "Gerente",
   Encargado: "Responsable",
   Camarero: "Camareros",
+  Cocina: "Cocina",
 };
 
 export function loginDialog(page: Page) {

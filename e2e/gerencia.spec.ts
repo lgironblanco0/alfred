@@ -25,9 +25,9 @@ test("Gerencia se muestra según el rol y el gerente puede crear empleados", asy
   await page.getByRole("tab", { name: "Empleados" }).click();
   await expect(page.getByRole("heading", { name: "Nuevo empleado" })).toBeVisible();
 
-  await page.getByLabel("Código", { exact: true }).fill("14");
+  await page.getByLabel("Código", { exact: true }).fill("99");
   await page.getByLabel("Nombre", { exact: true }).fill("Prueba E2E");
-  await page.getByLabel("Email", { exact: true }).fill("14@alfred.local");
+  await page.getByLabel("Email", { exact: true }).fill("99@alfred.local");
   await page.getByLabel("Contraseña", { exact: true }).fill("contrasena-larga");
   await page.getByRole("button", { name: "Crear empleado" }).click();
 

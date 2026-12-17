@@ -95,6 +95,8 @@ const empleados = [
   { codigo: "11", nombre: "Iván Serrano", rol: "CAMARERO" },
   { codigo: "12", nombre: "Paula Méndez", rol: "CAMARERO" },
   { codigo: "13", nombre: "Hugo Navarro", rol: "CAMARERO" },
+  // Perfil de cocina: solo ve y gestiona su área.
+  { codigo: "14", nombre: "Cocina", rol: "COCINA" },
 ] as const;
 
 async function main(): Promise<void> {

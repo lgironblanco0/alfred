@@ -2,7 +2,7 @@ export type MesaZona = "RESTAURANTE" | "TERRAZA" | "COMEDOR_2" | "BARRA";
 export type MesaClase = "MESA" | "PUNTO_BARRA";
 export type LineaEstado = "PENDIENTE" | "CALLED" | "READY" | "PAID" | "ANULADO";
 export type MetodoPago = "EFECTIVO" | "TARJETA";
-export type Rol = "CAMARERO" | "ENCARGADO" | "GERENTE";
+export type Rol = "CAMARERO" | "ENCARGADO" | "GERENTE" | "COCINA";
 
 export type Informe = {
   dias: number;

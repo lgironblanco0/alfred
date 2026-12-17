@@ -1,5 +1,6 @@
 import { prisma } from "../db";
 import { HttpError } from "../errors";
+import { MOTIVO_LABEL, assertPuedeAnular, assertPuedeMarcarListo, type MotivoAnulacion } from "./permisos";
 import { servicioInclude } from "./include";
 import { serializeMesa, serializeProducto, serializePromo } from "./serialize";
 
@@ -160,7 +161,7 @@ export async function mergeMesas(servicioId: number, mesaIds: number[], actorId?
       if (other) {
         if (other.lineas.length > 0) {
           await tx.lineaPedido.updateMany({
-            where: { servicioId: other.id, estado: { not: "ANULADO" } },
+            where: { servicioId: other.id },
             data: { servicioId },
           });
         }
@@ -306,13 +307,16 @@ export async function callItems(servicioId: number, lineaIds?: number[], actorId
   return loadServicio(servicioId);
 }
 
-export async function markReady(lineaId: number, actorId?: number) {
+export async function markReady(lineaId: number, actorId?: number, rol?: string) {
   const linea = await prisma.lineaPedido.findUnique({
     where: { id: lineaId },
     include: { producto: true },
   });
   if (!linea) {
     throw new HttpError(404, "Línea no encontrada");
+  }
+  if (rol !== undefined) {
+    assertPuedeMarcarListo(rol, { estado: linea.estado, destino: linea.producto.destino });
   }
   if (linea.estado !== "CALLED") {
     throw new HttpError(409, "Solo se pueden marcar como READY las líneas llamadas");
@@ -336,38 +340,65 @@ export async function markReady(lineaId: number, actorId?: number) {
   return loadServicio(linea.servicioId);
 }
 
-export async function removeItem(lineaId: number, motivo: string, actorId?: number) {
-  const linea = await prisma.lineaPedido.findUnique({ where: { id: lineaId } });
+export async function removeItem(lineaId: number, motivo: string, actorId?: number, rol?: string) {
+  const linea = await prisma.lineaPedido.findUnique({ where: { id: lineaId }, include: { producto: true } });
   if (!linea) {
     throw new HttpError(404, "Línea no encontrada");
   }
+  if (rol !== undefined) {
+    assertPuedeAnular(rol, { estado: linea.estado, destino: linea.producto.destino });
+  }
   if (linea.estado === "ANULADO") {
     throw new HttpError(409, "La línea ya está anulada");
+  }
+  if (linea.estado === "PAID") {
+    throw new HttpError(409, "No se puede eliminar una línea ya cobrada");
   }
   if (!motivo) {
     throw new HttpError(400, "Indica el motivo de anulación");
   }
 
-  if (linea.estado === "PENDIENTE" && linea.cantidad > 1) {
-    await prisma.lineaPedido.update({
-      where: { id: lineaId },
-      data: { cantidad: linea.cantidad - 1 },
-    });
-  } else {
-    await prisma.lineaPedido.update({
-      where: { id: lineaId },
-      data: { estado: "ANULADO", motivoAnulacion: motivo },
-    });
-  }
+  const motivoLabel = MOTIVO_LABEL[motivo as MotivoAnulacion] ?? motivo;
 
-  await prisma.eventoServicio.create({
-    data: {
-      servicioId: linea.servicioId,
-      tipo: "ANULACION",
-      detalle: `Línea ${lineaId}: ${motivo}`,
-      actorId,
-    },
-    select: { id: true },
+  await prisma.$transaction(async (tx) => {
+    if (linea.cantidad > 1) {
+      // Se elimina una unidad: queda registrada aparte, tachada y visible.
+      await tx.lineaPedido.update({
+        where: { id: lineaId },
+        data: { cantidad: linea.cantidad - 1 },
+      });
+      await tx.lineaPedido.create({
+        data: {
+          servicioId: linea.servicioId,
+          productoId: linea.productoId,
+          mesaId: linea.mesaId,
+          cantidad: 1,
+          numeroAsiento: linea.numeroAsiento,
+          esCompartido: linea.esCompartido,
+          estado: "ANULADO",
+          motivoAnulacion: motivo,
+          notas: linea.notas,
+          precioUnitario: linea.precioUnitario,
+          createdAt: linea.createdAt,
+          calledAt: linea.calledAt,
+        },
+      });
+    } else {
+      await tx.lineaPedido.update({
+        where: { id: lineaId },
+        data: { estado: "ANULADO", motivoAnulacion: motivo },
+      });
+    }
+
+    await tx.eventoServicio.create({
+      data: {
+        servicioId: linea.servicioId,
+        tipo: "ANULACION",
+        detalle: `Eliminado 1 × ${linea.producto.nombre} (${motivoLabel})`,
+        actorId,
+      },
+      select: { id: true },
+    });
   });
 
   return loadServicio(linea.servicioId);

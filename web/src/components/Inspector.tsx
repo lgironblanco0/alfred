@@ -1,15 +1,15 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { estacionDeProducto } from "../lib/estacion";
 import { clockTime, lineSeatLabel, money, splitPreview } from "../lib/format";
+import { MOTIVOS_ANULACION, motivoLabel, puedeAnular, puedeMarcarListo } from "../lib/permisos";
 import { useModalFocus } from "../lib/useModalFocus";
-import type { Linea, Mesa, Producto } from "../types";
-
-const reasons = ["Error al tomar nota", "El cliente cambió de opinión", "Mesa equivocada", "Producto agotado"];
+import type { Linea, Mesa, Producto, Rol } from "../types";
 
 type Destino = "COCINA" | "BARRA";
 
 type InspectorProps = {
   mesa: Mesa | null;
+  rol?: Rol;
   productos: Producto[];
   busy: boolean;
   onClose: () => void;
@@ -46,6 +46,7 @@ function grupoCategoria(items: Producto[]): Array<{ categoria: string; items: Pr
 
 export function Inspector({
   mesa,
+  rol,
   productos,
   busy,
   onClose,
@@ -78,29 +79,30 @@ export function Inspector({
   const removePanelRef = useModalFocus<HTMLDivElement>(() => setRemoveId(null), Boolean(removeId));
 
   const servicio = mesa?.servicio ?? null;
-  const allActive = servicio?.lineas.filter((linea) => linea.estado !== "ANULADO") ?? [];
   const pending = servicio?.lineas.filter((linea) => linea.estado === "PENDIENTE") ?? [];
   const called = servicio?.lineas.filter((linea) => ["CALLED", "READY", "PAID"].includes(linea.estado)) ?? [];
   const calledCocina = called.filter((linea) => linea.destino === "COCINA");
   const calledBarra = called.filter((linea) => linea.destino === "BARRA");
   const split = servicio ? splitPreview(servicio) : [];
 
+  const allLines = servicio?.lineas ?? [];
+  // Las eliminadas se siguen viendo en la comanda, tachadas.
   const sharedLines = useMemo(
-    () => allActive.filter((linea) => linea.esCompartido || linea.numeroAsiento == null),
-    [allActive],
+    () => allLines.filter((linea) => linea.esCompartido || linea.numeroAsiento == null),
+    [allLines],
   );
   const bySeat = useMemo(() => {
     if (!servicio) return new Map<number, Linea[]>();
     const map = new Map<number, Linea[]>();
     for (let seat = 1; seat <= servicio.pax; seat += 1) map.set(seat, []);
-    for (const linea of allActive) {
+    for (const linea of allLines) {
       if (linea.esCompartido || linea.numeroAsiento == null) continue;
       const list = map.get(linea.numeroAsiento) ?? [];
       list.push(linea);
       map.set(linea.numeroAsiento, list);
     }
     return map;
-  }, [allActive, servicio]);
+  }, [allLines, servicio]);
   const seatLines = servicio
     ? servicio.lineas.filter(
         (linea) =>
@@ -340,22 +342,14 @@ export function Inspector({
                     <div className="rounded-2xl border border-line bg-sunken">
                       <div className="flex items-center justify-between border-b border-line px-4 py-2">
                         <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">Compartido</p>
-                        <span className="text-[11px] text-subtle">{sharedLines.length} línea(s)</span>
+                        <span className="text-[11px] text-subtle">{activas(sharedLines)} línea(s)</span>
                       </div>
                       {sharedLines.length === 0 ? (
                         <p className="px-4 py-2 text-[12px] text-subtle">Sin consumiciones para compartir.</p>
                       ) : (
                         <ul className="divide-y divide-line">
                           {sharedLines.map((linea) => (
-                            <li key={linea.id} className="flex items-center justify-between gap-3 px-4 py-2">
-                              <div className="min-w-0">
-                                <p className="truncate text-[14px] font-medium">
-                                  {linea.nombre} <span className="text-mute">x{linea.cantidad}</span>
-                                </p>
-                                <p className="text-[11px] text-subtle">{lineSeatLabel(linea)} · {linea.estado}</p>
-                              </div>
-                              <span className="shrink-0 text-[13px] text-soft">{money(linea.precioUnitario * linea.cantidad)}</span>
-                            </li>
+                            <ConsumoRow key={linea.id} linea={linea} />
                           ))}
                         </ul>
                       )}
@@ -365,22 +359,14 @@ export function Inspector({
                       <div key={seat} className="rounded-2xl border border-line bg-sunken">
                         <div className="flex items-center justify-between border-b border-line px-4 py-2">
                           <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">Asiento {seat}</p>
-                          <span className="text-[11px] text-subtle">{items.length} línea(s)</span>
+                          <span className="text-[11px] text-subtle">{activas(items)} línea(s)</span>
                         </div>
                         {items.length === 0 ? (
                           <p className="px-4 py-2 text-[12px] text-subtle">Sin consumiciones en este asiento.</p>
                         ) : (
                           <ul className="divide-y divide-line">
                             {items.map((linea) => (
-                              <li key={linea.id} className="flex items-center justify-between gap-3 px-4 py-2">
-                                <div className="min-w-0">
-                                  <p className="truncate text-[14px] font-medium">
-                                    {linea.nombre} <span className="text-mute">x{linea.cantidad}</span>
-                                  </p>
-                                  <p className="text-[11px] text-subtle">{lineSeatLabel(linea)} · {linea.estado}</p>
-                                </div>
-                                <span className="shrink-0 text-[13px] text-soft">{money(linea.precioUnitario * linea.cantidad)}</span>
-                              </li>
+                              <ConsumoRow key={linea.id} linea={linea} />
                             ))}
                           </ul>
                         )}
@@ -396,6 +382,7 @@ export function Inspector({
                   <ItemList
                     items={pending}
                     empty="Nada pendiente para el siguiente pase."
+                    rol={rol}
                     onReady={onReady}
                     onAskRemove={setRemoveId}
                   />
@@ -415,6 +402,7 @@ export function Inspector({
                       <ItemList
                         items={calledCocina}
                         empty="Sin comandas de cocina."
+                        rol={rol}
                         onReady={onReady}
                         onAskRemove={setRemoveId}
                       />
@@ -424,6 +412,7 @@ export function Inspector({
                       <ItemList
                         items={calledBarra}
                         empty="Sin comandas de barra."
+                        rol={rol}
                         onReady={onReady}
                         onAskRemove={setRemoveId}
                       />
@@ -474,7 +463,7 @@ export function Inspector({
                                    </span>
                                  ) : null}
                                  <span className="text-[14px] text-soft">{money(item.precio)}</span>
-                                 {pendingLineFor(item.id) ? (
+                                 {pendingLineFor(item.id) && puedeAnular(rol, pendingLineFor(item.id)!) ? (
                                    <button
                                      type="button"
                                      disabled={busy}
@@ -607,13 +596,15 @@ export function Inspector({
                            <p className="truncate text-[13px] font-medium">{linea.nombre} ×{linea.cantidad}</p>
                            <p className="text-[11px] text-subtle">{lineSeatLabel(linea)} · {linea.estado}</p>
                          </div>
-                         <button
-                           type="button"
-                           disabled={busy}
-                           aria-label={`Quitar una unidad de ${linea.nombre}`}
-                           onClick={() => setRemoveId(linea.id)}
-                           className="grid h-7 w-7 place-items-center rounded-full border border-alert/50 text-[18px] text-alert disabled:opacity-40"
-                         >−</button>
+                         {puedeAnular(rol, linea) ? (
+                           <button
+                             type="button"
+                             disabled={busy}
+                             aria-label={`Quitar una unidad de ${linea.nombre}`}
+                             onClick={() => setRemoveId(linea.id)}
+                             className="grid h-7 w-7 place-items-center rounded-full border border-alert/50 text-[18px] text-alert disabled:opacity-40"
+                           >−</button>
+                         ) : null}
                          <button
                            type="button"
                            disabled={busy}
@@ -683,21 +674,25 @@ export function Inspector({
               onClick={(event) => event.stopPropagation()}
             >
               <h3 id={removeTitleId} className="text-[15px] font-semibold">
-                Motivo de anulación
+                ¿Por qué se elimina?
               </h3>
+              <p className="mt-1 text-[13px] text-mute">
+                Quedará tachado en la comanda para que todo el equipo lo vea. No aparece en el ticket del cliente.
+              </p>
               <div className="mt-3 grid gap-2">
-                {reasons.map((reason, index) => (
+                {MOTIVOS_ANULACION.map((motivo, index) => (
                   <button
-                    key={reason}
+                    key={motivo.id}
                     type="button"
                     data-autofocus={index === 0 ? true : undefined}
-                       onClick={async () => {
-                         await onAnular(removeId, reason);
-                         setRemoveId(null);
-                       }}
-                    className="rounded-2xl bg-white/5 px-4 py-3 text-left text-[14px]"
+                    onClick={async () => {
+                      await onAnular(removeId, motivo.id);
+                      setRemoveId(null);
+                    }}
+                    className="rounded-xl border border-line px-4 py-3 text-left hover:border-alert/50 hover:bg-alert/10"
                   >
-                    {reason}
+                    <span className="block text-[15px] font-semibold">{motivo.label}</span>
+                    <span className="mt-0.5 block text-[12px] text-mute">{motivo.detalle}</span>
                   </button>
                 ))}
               </div>
@@ -835,11 +830,13 @@ function SeatMap({
 function ItemList({
   items,
   empty,
+  rol,
   onReady,
   onAskRemove,
 }: {
   items: Linea[];
   empty: string;
+  rol?: Rol;
   onReady: (id: number) => void;
   onAskRemove: (id: number) => void;
 }) {
@@ -862,7 +859,7 @@ function ItemList({
             <Badge estado={linea.estado} />
           </div>
           <div className="mt-2 flex gap-2">
-            {linea.estado === "CALLED" ? (
+            {linea.estado === "CALLED" && puedeMarcarListo(rol, linea) ? (
               <button
                 type="button"
                 data-compact-target
@@ -872,7 +869,7 @@ function ItemList({
                 Marcar READY
               </button>
             ) : null}
-            {linea.estado !== "PAID" && linea.estado !== "ANULADO" ? (
+            {puedeAnular(rol, linea) ? (
               <button
                 type="button"
                 data-compact-target
@@ -886,5 +883,31 @@ function ItemList({
         </li>
       ))}
     </ul>
+  );
+}
+
+function activas(lineas: Linea[]): number {
+  return lineas.filter((linea) => linea.estado !== "ANULADO").length;
+}
+
+function ConsumoRow({ linea }: { linea: Linea }) {
+  const eliminada = linea.estado === "ANULADO";
+  return (
+    <li
+      data-eliminada={eliminada ? true : undefined}
+      className={`flex items-center justify-between gap-3 px-4 py-2 ${eliminada ? "print:hidden" : ""}`}
+    >
+      <div className="min-w-0">
+        <p className={`truncate text-[14px] font-medium ${eliminada ? "text-mute line-through decoration-alert" : ""}`}>
+          {linea.nombre} <span className="text-mute">x{linea.cantidad}</span>
+        </p>
+        <p className={`text-[11px] ${eliminada ? "text-alert" : "text-subtle"}`}>
+          {lineSeatLabel(linea)} · {eliminada ? `Eliminado · ${motivoLabel(linea.motivoAnulacion)}` : linea.estado}
+        </p>
+      </div>
+      <span className={`shrink-0 text-[13px] ${eliminada ? "text-subtle line-through" : "text-soft"}`}>
+        {money(linea.precioUnitario * linea.cantidad)}
+      </span>
+    </li>
   );
 }
