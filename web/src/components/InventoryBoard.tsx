@@ -71,19 +71,19 @@ export function InventoryBoard({ gerente }: { gerente: boolean }) {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-accent">Barra</p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-accent">Barra</p>
           <h2 className="mt-1 text-[28px] font-semibold tracking-tight">Pedido de inventario</h2>
           <p className="mt-1 text-[14px] text-mute">Selecciona lo que necesitas. El stock se descuenta solo al terminar.</p>
         </div>
-        <button type="button" onClick={terminar} className="rounded-full bg-accent px-5 py-3 text-[14px] font-semibold text-on-accent">
+        <button type="button" onClick={terminar} className="rounded-xl bg-accent hover:bg-accent-dim px-5 py-3 text-[14px] font-semibold text-on-accent">
           Terminar pedido e imprimir
         </button>
       </header>
 
       {mensaje ? <p className="rounded-2xl bg-accent/10 px-4 py-3 text-[14px] text-accent">{mensaje}</p> : null}
 
-      <section className="rounded-[24px] border border-line bg-sunken p-4">
-        <h3 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-mute">Pedido actual</h3>
+      <section className="rounded-2xl border border-line bg-sunken p-4">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-mute">Pedido actual</h3>
         {lineas.length === 0 ? (
           <p className="mt-2 text-[13px] text-subtle">Todavía no has seleccionado artículos.</p>
         ) : (
@@ -100,7 +100,7 @@ export function InventoryBoard({ gerente }: { gerente: boolean }) {
 
       {(["CAJA", "UNIDAD"] as const).map((unidad) => (
         <section key={unidad}>
-          <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-mute">
+          <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-mute">
             {unidad === "CAJA" ? "Cajas para barra" : "Unidades para barra"}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,11 +108,11 @@ export function InventoryBoard({ gerente }: { gerente: boolean }) {
               const cantidad = pedido[item.id] ?? 0;
               const bajo = item.existencias <= 1;
               return (
-                <article key={item.id} className={`rounded-[24px] border p-4 ${bajo ? "border-warn bg-warn/10" : "border-line bg-sunken"}`}>
+                <article key={item.id} className={`rounded-2xl border p-4 ${bajo ? "border-warn bg-warn/10" : "border-line bg-sunken"}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h4 className="text-[16px] font-semibold">{item.nombre}</h4>
-                      <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-mute">{item.unidad}</p>
+                      <p className="mt-1 text-[11px] uppercase tracking-[0.08em] text-mute">{item.unidad}</p>
                     </div>
                     <span className={`text-[22px] font-bold ${bajo ? "text-warn" : "text-accent"}`}>{item.existencias}</span>
                   </div>
@@ -122,7 +122,7 @@ export function InventoryBoard({ gerente }: { gerente: boolean }) {
                     <span className="text-[14px] font-semibold">Necesito {cantidad}</span>
                     <button type="button" aria-label={`Añadir ${item.nombre}`} onClick={() => cambiar(item.id, 1)} className="grid h-9 w-9 place-items-center rounded-full bg-accent text-[20px] text-on-accent">+</button>
                   </div>
-                  {gerente ? <button type="button" onClick={() => reponer(item)} className="mt-3 w-full rounded-full bg-white/10 py-2 text-[12px]">Añadir existencias</button> : null}
+                  {gerente ? <button type="button" onClick={() => reponer(item)} className="mt-3 w-full rounded-xl border border-line hover:bg-white/5 py-2 text-[12px]">Añadir existencias</button> : null}
                 </article>
               );
             })}

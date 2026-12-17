@@ -115,7 +115,7 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="w-full max-w-md rounded-[32px] border border-line bg-panel p-7 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+        className="w-full max-w-md rounded-3xl border border-line bg-panel p-7 shadow-2xl shadow-black/40"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id={titleId} className="text-[22px] font-semibold tracking-tight">
@@ -126,26 +126,26 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-[20px] border border-line bg-sunken px-4 py-3">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-mute">Total</p>
+          <div className="rounded-xl border border-line bg-sunken px-4 py-3">
+            <p className="text-[10px] uppercase tracking-[0.08em] text-mute">Total</p>
             <p className="text-[16px] font-semibold">{money(total)}</p>
           </div>
-          <div className="rounded-[20px] border border-line bg-sunken px-4 py-3">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-mute">Pagado</p>
+          <div className="rounded-xl border border-line bg-sunken px-4 py-3">
+            <p className="text-[10px] uppercase tracking-[0.08em] text-mute">Pagado</p>
             <p className="text-[16px] font-semibold">{money(pagado)}</p>
           </div>
-          <div className="rounded-[20px] border border-line bg-sunken px-4 py-3">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-mute">Saldo</p>
+          <div className="rounded-xl border border-line bg-sunken px-4 py-3">
+            <p className="text-[10px] uppercase tracking-[0.08em] text-mute">Saldo</p>
             <p className="text-[16px] font-semibold text-accent">{money(saldo)}</p>
           </div>
-          <div className="rounded-[20px] border border-line bg-sunken px-4 py-3">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-mute">A pagar ahora</p>
+          <div className="rounded-xl border border-line bg-sunken px-4 py-3">
+            <p className="text-[10px] uppercase tracking-[0.08em] text-mute">A pagar ahora</p>
             <p className="text-[16px] font-semibold">{money(importeAPagar + propina)}</p>
           </div>
         </div>
 
         <div className="mt-5">
-          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-mute">Dividir cobro</p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-mute">Dividir cobro</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(["TODO", "POR_ASIENTO", "IMPORTE"] as const).map((m) => (
               <button
@@ -190,14 +190,14 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
         ) : null}
 
         <div className="mt-5">
-          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-mute">Propina · Alcancía</p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-mute">Propina · Alcancía</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => addAlcancia(50)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">+0,50€</button>
-            <button type="button" onClick={() => addAlcancia(100)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">+1,00€</button>
-            <button type="button" onClick={() => addAlcancia(200)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">+2,00€</button>
-            <button type="button" onClick={() => setPropinaPct(5)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">5%</button>
-            <button type="button" onClick={() => setPropinaPct(10)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">10%</button>
-            <button type="button" onClick={() => setPropina(0)} className="rounded-full bg-white/5 px-3 py-1.5 text-[13px]">Sin propina</button>
+            <button type="button" onClick={() => addAlcancia(50)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">+0,50€</button>
+            <button type="button" onClick={() => addAlcancia(100)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">+1,00€</button>
+            <button type="button" onClick={() => addAlcancia(200)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">+2,00€</button>
+            <button type="button" onClick={() => setPropinaPct(5)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">5%</button>
+            <button type="button" onClick={() => setPropinaPct(10)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">10%</button>
+            <button type="button" onClick={() => setPropina(0)} className="rounded-xl border border-line hover:bg-white/5 px-3 py-1.5 text-[13px]">Sin propina</button>
           </div>
           <div className="mt-2 flex gap-2">
             <input
@@ -267,7 +267,7 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
             type="button"
             disabled={importeAPagar <= 0 || (metodoPago === "EFECTIVO" && !suficiente)}
             onClick={agregarPagoMixto}
-            className="flex-1 rounded-full bg-white/10 px-4 py-2 text-[14px] disabled:opacity-40"
+            className="flex-1 rounded-xl border border-line hover:bg-white/5 px-4 py-2 text-[14px] disabled:opacity-40"
           >
             Añadir pago por parte
           </button>
@@ -276,7 +276,7 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
         {pagosMixtos.length > 0 ? (
           <div className="mt-4 rounded-2xl border border-line bg-sunken">
             <div className="border-b border-line px-4 py-2 flex items-center justify-between">
-              <p className="text-[12px] uppercase tracking-[0.14em] text-mute">Pagos añadidos</p>
+              <p className="text-[12px] uppercase tracking-[0.08em] text-mute">Pagos añadidos</p>
               <p className="text-[12px] text-mute">{money(sumaMixtos)} / {money(saldo)}</p>
             </div>
             <ul className="divide-y divide-line">
@@ -302,7 +302,7 @@ export function PayDialog({ servicio, onCancel, onConfirm }: PayDialogProps) {
                 ? pendienteMixto !== 0
                 : importeAPagar <= 0 || (metodoPago === "EFECTIVO" && !suficiente)
             }
-            className="rounded-full bg-accent px-5 py-2 text-[15px] font-semibold text-on-accent disabled:opacity-40"
+            className="rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[15px] font-semibold text-on-accent disabled:opacity-40"
             onClick={() => {
               if (pagosMixtos.length > 0) {
                 onConfirm({

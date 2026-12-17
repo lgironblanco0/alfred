@@ -87,7 +87,7 @@ export function KitchenBoard({ sala, destino, now, busy, onReady }: KitchenBoard
     <div className="flex h-full flex-col">
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-accent">
+          <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-accent">
             {destino === "COCINA" ? "Cocina" : "Barra"}
           </p>
           <h1 className="mt-2 text-[24px] font-semibold tracking-tight sm:text-[30px]">Comandas en curso</h1>
@@ -99,7 +99,7 @@ export function KitchenBoard({ sala, destino, now, busy, onReady }: KitchenBoard
       </div>
 
       {tickets.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center rounded-[24px] border border-dashed border-line text-[15px] text-subtle">
+        <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-line text-[15px] text-subtle">
           No hay comandas para {destino === "COCINA" ? "cocina" : "barra"}.
         </div>
       ) : (
@@ -129,10 +129,10 @@ function Section({
 
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-mute">
+      <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.1em] text-mute">
         {title} ({tickets.length})
       </h2>
-      <ul className="divide-y divide-line overflow-hidden rounded-[24px] border border-line bg-sunken">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-sunken">
         {tickets.map(({ linea, servicioId, mesaLabel }) => {
           const minutes = elapsedMinutes(linea.calledAt ?? linea.createdAt, now);
           return (
@@ -161,7 +161,7 @@ function Section({
                   type="button"
                   disabled={busy}
                   onClick={() => onReady(linea.id)}
-                  className="w-full shrink-0 rounded-full bg-accent px-4 py-2 text-[12px] font-semibold text-on-accent disabled:opacity-40 sm:w-auto"
+                  className="w-full shrink-0 rounded-xl bg-accent hover:bg-accent-dim px-4 py-2 text-[12px] font-semibold text-on-accent disabled:opacity-40 sm:w-auto"
                 >
                   Marcar listo
                 </button>

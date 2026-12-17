@@ -1,27 +1,18 @@
-import { expect, test, type Page } from "@playwright/test";
-
-async function entrar(page: Page, codigo: string) {
-  await expect(page.getByRole("heading", { name: "Entrar en ALFRED" })).toBeVisible();
-  await page.getByPlaceholder("Tu código de empleado").fill(codigo);
-  await page.locator("form").getByRole("button", { name: "Entrar", exact: true }).click();
-}
-
-async function salir(page: Page) {
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page.getByRole("heading", { name: "Entrar en ALFRED" })).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { anadirCompartido } from "./helpers/comanda";
+import { entrar, salir } from "./helpers/login";
 
 test("Gerencia se muestra según el rol y el gerente puede crear empleados", async ({ page }) => {
   await page.goto("/");
 
   // Camarero: no existe la sección Gerencia.
-  await entrar(page, "5");
+  await entrar(page, "Camarero");
   await expect(page.getByRole("button", { name: "Gerencia", exact: true })).toHaveCount(0);
 
   // Encargado: ve Gerencia, histórico y caja, pero no empleados.
   await salir(page);
-  await entrar(page, "9");
-  await expect(page.getByText("Raúl Domínguez")).toBeVisible();
+  await entrar(page, "Encargado");
+  await expect(page.getByText("Responsable")).toBeVisible();
   await page.getByRole("button", { name: "Gerencia", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Histórico" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Caja" })).toBeVisible();
@@ -29,7 +20,7 @@ test("Gerencia se muestra según el rol y el gerente puede crear empleados", asy
 
   // Gerente: además, gestiona la plantilla.
   await salir(page);
-  await entrar(page, "8");
+  await entrar(page, "Gerente");
   await page.getByRole("button", { name: "Gerencia", exact: true }).click();
   await page.getByRole("tab", { name: "Empleados" }).click();
   await expect(page.getByRole("heading", { name: "Nuevo empleado" })).toBeVisible();
@@ -48,7 +39,7 @@ test("Gerencia se muestra según el rol y el gerente puede crear empleados", asy
 
 test("cobrar con tarjeta, consultar histórico y cerrar la caja", async ({ page }) => {
   await page.goto("/");
-  await entrar(page, "1");
+  await entrar(page, "Encargado");
 
   // Abre la caja con 100 € de fondo.
   await page.getByRole("button", { name: "Gerencia", exact: true }).click();
@@ -62,8 +53,8 @@ test("cobrar con tarjeta, consultar histórico y cerrar la caja", async ({ page 
   const mesaLibre = page.getByRole("button", { name: /Libre/ }).first();
   const mesaLabel = (await mesaLibre.getAttribute("data-mesa-label")) ?? "";
   await mesaLibre.click();
-  await page.getByRole("button", { name: /Pan de cristal/ }).click();
-  await page.getByRole("button", { name: "Enviar pase" }).click();
+  await anadirCompartido(page, "Pan de cristal");
+  await page.getByRole("button", { name: /^Enviar a cocina\/barra/ }).click();
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
 
   // Cobra en tarjeta.

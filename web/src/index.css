@@ -80,6 +80,10 @@ select {
     min-height: 44px;
   }
 
+  button:not([data-compact-target]) {
+    min-width: 44px;
+  }
+
   button[data-compact-target] {
     min-width: 24px;
     min-height: 24px;

@@ -1,26 +1,22 @@
-import { expect, test, type Page } from "@playwright/test";
-
-async function entrar(page: Page, codigo: string) {
-  await expect(page.getByRole("heading", { name: "Entrar en ALFRED" })).toBeVisible();
-  await page.getByPlaceholder("Tu código de empleado").fill(codigo);
-  await page.locator("form").getByRole("button", { name: "Entrar" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { anadirCompartido } from "./helpers/comanda";
+import { entrar, salir } from "./helpers/login";
 
 test("de abrir una mesa a cobrarla, con el permiso correcto", async ({ page }) => {
   await page.goto("/");
 
-  // 1. Un camarero entra con su código.
-  await entrar(page, "5");
-  await expect(page.getByText("Ana Ruiz")).toBeVisible();
-  await expect(page.getByText("CAMARERO")).toBeVisible();
+  // 1. Entra el perfil de camarero.
+  await entrar(page, "Camarero");
+  await expect(page.getByText("Camareros")).toBeVisible();
+  await expect(page.getByText("CAMARERO", { exact: true })).toBeVisible();
 
   // 2. Elige una mesa libre y añade un producto.
   const mesaLibre = page.getByRole("button", { name: /Libre/ }).first();
   const mesaLabel = (await mesaLibre.getAttribute("data-mesa-label")) ?? "";
   await mesaLibre.click();
 
-  await page.getByRole("button", { name: /Pan de cristal/ }).click();
-  const enviar = page.getByRole("button", { name: "Enviar pase" });
+  await anadirCompartido(page, "Pan de cristal");
+  const enviar = page.getByRole("button", { name: /^Enviar a cocina\/barra/ });
   await expect(enviar).toBeEnabled();
   await enviar.click();
 
@@ -40,8 +36,8 @@ test("de abrir una mesa a cobrarla, con el permiso correcto", async ({ page }) =
   await expect(page.getByRole("button", { name: "Sin permiso" }).first()).toBeDisabled();
 
   // 5. Cambia a gerente y cobra.
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await entrar(page, "0");
+  await salir(page);
+  await entrar(page, "Gerente");
   await expect(page.getByRole("complementary").getByText("Gerente", { exact: true })).toBeVisible();
   await expect(page.getByText("Puede registrar cobros.")).toBeVisible();
 

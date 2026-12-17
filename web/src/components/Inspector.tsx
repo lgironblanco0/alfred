@@ -169,7 +169,7 @@ export function Inspector({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="relative flex h-[100dvh] w-full max-w-[1320px] flex-col overflow-y-auto rounded-none border border-line bg-panel shadow-2xl sm:h-[94vh] sm:overflow-hidden sm:rounded-[32px]"
+        className="relative flex h-[100dvh] w-full max-w-[1320px] flex-col overflow-y-auto rounded-none border border-line bg-panel shadow-2xl sm:h-[94vh] sm:overflow-hidden sm:rounded-3xl"
         onClick={(event) => event.stopPropagation()}
       >
         <p id={descriptionId} className="sr-only">
@@ -187,7 +187,7 @@ export function Inspector({
               ←
             </button>
             <div className="min-w-0">
-            <p className="text-[12px] uppercase tracking-[0.16em] text-mute">
+            <p className="text-[12px] uppercase tracking-[0.1em] text-mute">
               {servicio
                 ? `Servicio ${servicio.id}`
                 : mesa.zona === "RESTAURANTE"
@@ -208,7 +208,7 @@ export function Inspector({
               <button
                 type="button"
                 onClick={() => setAccountOpen(true)}
-                className="rounded-full bg-white/5 px-4 py-2 text-[13px] font-medium text-soft hover:bg-white/10"
+                className="rounded-xl border border-line px-4 py-2 text-[13px] font-medium text-soft hover:bg-white/5"
               >
                 Cuenta · {money(servicio.total)}
               </button>
@@ -217,7 +217,7 @@ export function Inspector({
               type="button"
               data-autofocus
               onClick={onClose}
-              className="rounded-full bg-white/5 px-4 py-2 text-[13px] font-medium text-soft hover:bg-white/10"
+              className="rounded-xl border border-line px-4 py-2 text-[13px] font-medium text-soft hover:bg-white/5"
             >
               Cerrar
             </button>
@@ -237,11 +237,11 @@ export function Inspector({
                  setSelectionError(false);
                }}
             />
-            <div className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-line bg-white/5 p-4">
+            <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-sunken/60 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">
-                    {seat === "share" ? "Compartido (arriba)" : `Asiento ${seat}`}
+                  <h4 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">
+                    {seat === "share" ? "Compartido (arriba)" : seat === null ? "Elige un asiento" : `Asiento ${seat}`}
                   </h4>
                   <p className="text-[13px] text-soft">
                     {seatUnits} uds · {money(seatTotal)}
@@ -258,7 +258,7 @@ export function Inspector({
                       min={1}
                       value={servicio.pax}
                       onChange={(event) => onExpand(Number(event.target.value))}
-                      className="w-16 rounded-full border border-line bg-canvas px-3 py-1 text-center text-[14px]"
+                      className="w-16 rounded-xl border border-line bg-sunken px-3 py-1 text-center text-[14px]"
                     />
                   </div>
                 ) : (
@@ -281,12 +281,12 @@ export function Inspector({
                   ))}
                 </ul>
               )}
-              <div className="grid grid-cols-2 gap-1 rounded-full bg-sunken p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-sunken p-1">
                 <button
                   type="button"
                   aria-pressed={destino === "COCINA"}
                   onClick={() => setDestino("COCINA")}
-                  className={`rounded-full px-4 py-2 text-[14px] font-semibold ${destino === "COCINA" ? "bg-accent text-on-accent" : "text-soft hover:bg-white/5"}`}
+                  className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors ${destino === "COCINA" ? "bg-white/10 text-ink" : "text-mute hover:text-ink"}`}
                 >
                   Comidas ({cocina.length})
                 </button>
@@ -294,7 +294,7 @@ export function Inspector({
                   type="button"
                   aria-pressed={destino === "BARRA"}
                   onClick={() => setDestino("BARRA")}
-                  className={`rounded-full px-4 py-2 text-[14px] font-semibold ${destino === "BARRA" ? "bg-accent text-on-accent" : "text-soft hover:bg-white/5"}`}
+                  className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors ${destino === "BARRA" ? "bg-white/10 text-ink" : "text-mute hover:text-ink"}`}
                 >
                   Bebidas ({barra.length})
                 </button>
@@ -304,7 +304,7 @@ export function Inspector({
                 disabled={busy || !servicio || pending.length === 0}
                 onClick={onCall}
                 title="Enviar los productos pendientes a cocina y barra"
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-[14px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 hover:bg-accent-dim text-[14px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span aria-hidden="true" className="text-[19px]">▤</span>
                 Enviar a cocina/barra ({pending.length})
@@ -328,7 +328,7 @@ export function Inspector({
               <div className="border-b border-line px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-mute">Consumos</h3>
+                    <h3 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-mute">Consumos</h3>
                     <p className="mt-1 text-[11px] text-subtle">Agrupados por pedido · compartido arriba</p>
                   </div>
                 </div>
@@ -339,7 +339,7 @@ export function Inspector({
                   <>
                     <div className="rounded-2xl border border-line bg-sunken">
                       <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">Compartido</p>
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">Compartido</p>
                         <span className="text-[11px] text-subtle">{sharedLines.length} línea(s)</span>
                       </div>
                       {sharedLines.length === 0 ? (
@@ -364,7 +364,7 @@ export function Inspector({
                     {Array.from(bySeat.entries()).map(([seat, items]) => (
                       <div key={seat} className="rounded-2xl border border-line bg-sunken">
                         <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">Asiento {seat}</p>
+                          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">Asiento {seat}</p>
                           <span className="text-[11px] text-subtle">{items.length} línea(s)</span>
                         </div>
                         {items.length === 0 ? (
@@ -390,7 +390,7 @@ export function Inspector({
                 ) : null}
 
                 <div>
-                  <h4 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">
+                  <h4 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">
                     Pendientes ({pending.length})
                   </h4>
                   <ItemList
@@ -403,7 +403,7 @@ export function Inspector({
 
                 <details className="group rounded-2xl border border-line bg-sunken">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-                    <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">
                       Enviadas ({called.length})
                     </span>
                     <span className="text-[12px] text-subtle group-open:hidden">Desplegar</span>
@@ -437,7 +437,7 @@ export function Inspector({
             <section className="order-1 lg:order-2">
               <div className="sticky top-0 z-10 border-b border-line bg-panel px-5 py-3">
                 <p className="text-[13px] text-soft">
-                  Tomando nota para <span className="font-semibold text-accent">{seat === "share" ? "compartido" : `asiento ${seat}`}</span>
+                  Tomando nota para <span className="font-semibold text-accent">{seat === "share" ? "compartido" : seat === null ? "—" : `asiento ${seat}`}</span>
                 </p>
               </div>
 
@@ -448,7 +448,7 @@ export function Inspector({
                   <div className="space-y-5">
                     {grupos.map((grupo) => (
                       <div key={grupo.categoria}>
-                        <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">{grupo.categoria}</p>
+                        <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">{grupo.categoria}</p>
                         <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-sunken">
                            {grupo.items.map((item) => (
                              <div
@@ -529,7 +529,7 @@ export function Inspector({
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
                 <h3
                   id={accountTitleId}
-                  className="text-[13px] font-semibold uppercase tracking-[0.16em] text-mute"
+                  className="text-[13px] font-semibold uppercase tracking-[0.1em] text-mute"
                 >
                   Cuenta
                 </h3>
@@ -537,7 +537,7 @@ export function Inspector({
                   type="button"
                   data-autofocus
                   onClick={() => setAccountOpen(false)}
-                  className="rounded-full bg-white/5 px-3 py-1 text-[12px] text-soft hover:bg-white/10"
+                  className="rounded-xl border border-line px-3 py-1 text-[12px] text-soft hover:bg-white/5"
                 >
                   Cerrar
                 </button>
@@ -552,12 +552,12 @@ export function Inspector({
                     value={promo}
                     onChange={(event) => setPromo(event.target.value.toUpperCase())}
                     placeholder="Código promo"
-                    className="min-w-0 flex-1 rounded-full border border-line bg-canvas px-4 py-2 text-[14px]"
+                    className="min-w-0 flex-1 rounded-xl border border-line bg-sunken px-4 py-2 text-[14px]"
                   />
                   <button
                     type="button"
                     onClick={() => onPromo(promo)}
-                    className="rounded-full bg-white/10 px-4 py-2 text-[13px] font-medium"
+                    className="rounded-xl border border-line hover:bg-white/5 px-4 py-2 text-[13px] font-medium"
                   >
                     Aplicar
                   </button>
@@ -597,7 +597,7 @@ export function Inspector({
                   </div>
                   ) : null}
                  <div className="border-t border-line pt-3">
-                   <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">
+                   <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">
                      Editar consumos
                    </p>
                    <ul className="space-y-2">
@@ -628,12 +628,12 @@ export function Inspector({
                  <button
                    type="button"
                    onClick={() => window.print()}
-                   className="w-full rounded-full bg-white/10 py-2 text-[13px] font-medium text-soft"
+                   className="w-full rounded-xl border border-line hover:bg-white/5 py-2 text-[13px] font-medium text-soft"
                  >
                    Imprimir resumen / ticket
                  </button>
                 <div className="border-t border-line pt-3">
-                  <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">
+                  <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">
                     Historial
                   </p>
                   {servicio.eventos.length === 0 ? (
@@ -660,7 +660,7 @@ export function Inspector({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="w-full rounded-full bg-alert/15 py-3 text-[14px] font-semibold text-alert"
+                  className="w-full rounded-xl bg-alert/15 py-3 hover:bg-alert/20 text-[14px] font-semibold text-alert"
                 >
                   Cancelar / liberar mesa
                 </button>
@@ -679,7 +679,7 @@ export function Inspector({
               role="dialog"
               aria-modal="true"
               aria-labelledby={removeTitleId}
-              className="w-full max-w-md rounded-[24px] border border-line bg-panel p-4"
+              className="w-full max-w-md rounded-2xl border border-line bg-panel p-4"
               onClick={(event) => event.stopPropagation()}
             >
               <h3 id={removeTitleId} className="text-[15px] font-semibold">
@@ -760,13 +760,13 @@ function SeatMap({
   return (
     <div className="rounded-2xl border border-line bg-sunken px-3 py-3">
       <div className="mb-1 flex items-center justify-between">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">Mapa de asientos</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-mute">Mapa de asientos</p>
         <p className="text-[11px] text-subtle">Toca un asiento para apuntar</p>
       </div>
 
       <div className={`relative mx-auto w-full max-w-[400px] ${compact ? "h-[120px]" : "h-[200px]"}`}>
-        <div className="absolute left-1/2 top-1/2 flex h-[40%] w-[46%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[22px] border border-line bg-canvas px-2 text-center">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-mute">Mesa</p>
+        <div className="absolute left-1/2 top-1/2 flex h-[40%] w-[46%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-2xl border border-line bg-canvas px-2 text-center">
+          <p className="text-[10px] uppercase tracking-[0.1em] text-mute">Mesa</p>
           <p className="truncate text-[19px] font-semibold tracking-tight">{mesaLabel}</p>
           <p className="text-[11px] text-subtle">{pax} pax</p>
         </div>

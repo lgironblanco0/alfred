@@ -76,7 +76,7 @@ export function WalkInModal({ mesas, onClose, onSubmit }: WalkInModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[28px] border border-line bg-panel p-6"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-panel p-6"
         onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault();
@@ -111,7 +111,7 @@ export function WalkInModal({ mesas, onClose, onSubmit }: WalkInModalProps) {
 
         <label
           htmlFor={mesaIdField}
-          className="mt-5 block text-[12px] font-medium uppercase tracking-[0.14em] text-mute"
+          className="mt-5 block text-[12px] font-medium uppercase tracking-[0.08em] text-mute"
         >
           Mesa
         </label>
@@ -136,7 +136,7 @@ export function WalkInModal({ mesas, onClose, onSubmit }: WalkInModalProps) {
 
         <label
           htmlFor={paxId}
-          className="mt-5 block text-[12px] font-medium uppercase tracking-[0.14em] text-mute"
+          className="mt-5 block text-[12px] font-medium uppercase tracking-[0.08em] text-mute"
         >
           Comensales
         </label>
@@ -163,7 +163,7 @@ export function WalkInModal({ mesas, onClose, onSubmit }: WalkInModalProps) {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-full bg-accent px-5 py-2 text-[15px] font-semibold text-on-accent disabled:opacity-60"
+            className="rounded-xl bg-accent hover:bg-accent-dim px-5 py-2 text-[15px] font-semibold text-on-accent disabled:opacity-60"
           >
             Abrir mesa
           </button>
